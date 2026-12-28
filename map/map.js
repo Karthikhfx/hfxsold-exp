@@ -1,6 +1,6 @@
 // Nova Scotia map with monthly home sales. Figures are in stats.js, outlines in regions.js.
 import {REGIONS} from './regions.js?v=1';
-import {MONTHS} from './stats.js?v=1';
+import {MONTHS} from './stats.js';
 
 const $=s=>document.querySelector(s), stage=$('#stage');
 const NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];

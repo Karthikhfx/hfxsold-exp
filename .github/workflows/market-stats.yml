@@ -1,0 +1,37 @@
+# Checks the Nova Scotia Association of REALTORS for a new monthly report and adds it to the map.
+name: Market statistics
+on:
+  schedule:
+    - cron: '23 15 * * *' # every day, late morning in Halifax
+  workflow_dispatch:
+  push:
+    paths: [map/update-stats.mjs, .github/workflows/market-stats.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: market-stats
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts pdfjs-dist@6.5.438
+      - id: stats
+        run: node map/update-stats.mjs
+      - name: Save and publish new figures
+        if: ${{ !cancelled() && steps.stats.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- map/stats.js && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update monthly home sales' -- map/stats.js
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # A push made by a workflow doesn't rebuild the site by itself.
+          if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
