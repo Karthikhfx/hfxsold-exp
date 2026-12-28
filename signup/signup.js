@@ -29,6 +29,9 @@
     if (!r.ok) throw new Error(`Not saved: ${r.status}`);
   };
 
+  // The contact form on the home page. Without a database this stays undefined and the form opens an email instead.
+  if (on) window.saveRequest = data => save('requests', { ...data, from: from() });
+
   if (on) {
     set(sessionStorage, 'from', from());
     // One visit for each page in each browser tab. The owner's browser is left out (see stats/index.html).

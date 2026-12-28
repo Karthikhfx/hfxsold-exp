@@ -23,6 +23,8 @@ main{display:grid;gap:20px;padding-block:24px 60px}
 .chart{position:relative}.chart svg{display:block;width:100%;height:190px;overflow:visible}.chart text{font-size:12px;fill:var(--grey)}.chart .tip{position:absolute;top:0;transform:translate(-50%,-100%);background:var(--ink);color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none}
 .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--grey);font-size:14px}.n{text-align:right;font-variant-numeric:tabular-nums}.people td{white-space:nowrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--grey);font-size:16px}.tabs [aria-selected=true]{color:var(--royal);border-color:var(--royal)}.panel{display:grid;gap:20px}
+.ask{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}.ask p{overflow-wrap:anywhere}.ask .msg{white-space:pre-wrap;max-width:75ch}.ask b{font-weight:700}
 .gate{max-width:460px;margin:12vh auto;justify-items:start}.small{font-size:14px;color:var(--grey)}
 @media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.card{padding:18px}}
 </style></head><body>
@@ -31,11 +33,15 @@ main{display:grid;gap:20px;padding-block:24px 60px}
 <header><div class="w"><h1>Site statistics</h1><select id="range" aria-label="Time range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button id="again">Refresh</button><button id="out">Sign out</button></div></header>
 <main class="w">
 <p id="problem" role="alert" hidden></p>
+<div class="tabs" role="tablist"><button role="tab" id="tab1" aria-controls="p1" aria-selected="true">Visits and sign-ups</button><button role="tab" id="tab2" aria-controls="p2" aria-selected="false" tabindex="-1">Requests</button></div>
+<div class="panel" id="p1" role="tabpanel" aria-labelledby="tab1">
 <div class="tiles"><div class="card"><b id="t1"></b><span>Page visits</span></div><div class="card"><b id="t2"></b><span>Sign-ups</span></div><div class="card"><b id="t3"></b><span>Guide visits that led to a sign-up</span></div><div class="card"><b id="t4"></b><span>Sign-ups since the start</span></div></div>
 <div class="two"><section class="card"><h2>Visits each day</h2><div class="chart" id="c1"></div></section><section class="card"><h2>Sign-ups each day</h2><div class="chart" id="c2"></div></section></div>
 <div class="two"><section class="card"><h2>Pages</h2><table><thead><tr><th>Page</th><th class="n">Visits</th><th class="n">Sign-ups</th></tr></thead><tbody id="pages"></tbody></table></section><section class="card"><h2>Where people came from</h2><table><thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Sign-ups</th></tr></thead><tbody id="from"></tbody></table></section></div>
 <section class="card"><div class="hd"><h2>People who signed up</h2><button id="csv">Download as CSV</button></div><div class="scroll"><table class="people"><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Came from</th><th>Marketing emails and texts</th><th></th></tr></thead><tbody id="people"></tbody></table></div><p id="none" hidden>No one has signed up in this period.</p></section>
 <p class="small">A visit is counted once per page in each browser tab. Visits from this browser are no longer counted. Only send marketing to people marked Yes.</p>
+</div>
+<div class="panel" id="p2" role="tabpanel" aria-labelledby="tab2" hidden><section class="card"><div class="hd"><h2>Requests from the contact form</h2><button id="csv2">Download as CSV</button></div><div id="asks" style="display:grid;gap:16px"></div><p id="none2" hidden>No requests in this period.</p></section></div>
 </main></div>
 <script src="../signup/config.js"></script>
 <script type="module">
@@ -48,13 +54,13 @@ else {
   const V = 'https://www.gstatic.com/firebasejs/13.5.1/';
   const [{ initializeApp }, A, F] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
   const app = initializeApp(C), auth = A.getAuth(app), db = F.getFirestore(app);
-  let people = [];
+  let people = [], asks = [];
 
   A.onAuthStateChanged(auth, user => {
     const ok = user?.email === C.admin;
     $('app').hidden = !ok; $('gate').hidden = ok; $('in').hidden = ok;
     if (ok) { try { localStorage.setItem('owner', '1') } catch (e) {} load() }
-    else { people = []; $('people').replaceChildren(); if (user) { say(`${user.email} can't open this page. Sign in with the owner's account.`); A.signOut(auth) } else if ($('say').textContent === 'Loading') say('Sign in with the owner\'s Google account to see visits and sign-ups.') }
+    else { people = []; asks = []; $('people').replaceChildren(); $('asks').replaceChildren(); if (user) { say(`${user.email} can't open this page. Sign in with the owner's account.`); A.signOut(auth) } else if ($('say').textContent === 'Loading') say('Sign in with the owner\'s Google account to see visits and sign-ups.') }
   });
   $('in').onclick = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); A.signInWithPopup(auth, p).catch(e => { if (!/popup-closed|cancelled/.test(e.code)) say(`Sign-in didn't work (${e.code}). Try again.`) }) };
   $('out').onclick = () => { say('You are signed out.'); A.signOut(auth) };
@@ -66,7 +72,7 @@ else {
     const list = name => F.getDocs(F.query(F.collection(db, name), F.where('at', '>=', since), F.orderBy('at', 'desc'), F.limit(10000)));
     $('problem').hidden = true;
     try {
-      const [v, s, all] = await Promise.all([list('visits'), list('signups'), F.getCountFromServer(F.collection(db, 'signups'))]);
+      const [v, s, all, q] = await Promise.all([list('visits'), list('signups'), F.getCountFromServer(F.collection(db, 'signups')), list('requests')]);
       const visits = v.docs.map(d => d.data()); people = s.docs.map(d => ({ id: d.id, ...d.data() }));
       const guide = visits.filter(x => x.page !== 'home').length;
       $('t1').textContent = num(visits.length); $('t2').textContent = num(people.length); $('t4').textContent = num(all.data().count);
@@ -74,6 +80,7 @@ else {
       bars($('c1'), days, visits, 'visit'); bars($('c2'), days, people, 'sign-up');
       split($('pages'), 'page', visits, x => PAGES[x] || x); split($('from'), 'from', visits, x => x[0].toUpperCase() + x.slice(1));
       table();
+      asks = q.docs.map(d => ({ id: d.id, ...d.data() })); requests();
     } catch (e) { console.error(e); $('problem').hidden = false; $('problem').textContent = `The numbers didn't load (${e.code || e.message}). Press Refresh to try again.` }
   }
   function split(body, key, visits, label) {
@@ -99,23 +106,43 @@ else {
     const foot = make('div'); foot.style.cssText = 'display:flex;justify-content:space-between;margin-top:-18px;font-size:13px;color:#58595B'; foot.append(make('span', short(days[0])), make('span', `Busiest day: ${list.length ? max : 0}`), make('span', 'Today'));
     box.replaceChildren(svg, tip, foot);
   }
+  const when = p => p.at.toDate().toLocaleString('en-CA', { timeZone: ZONE, dateStyle: 'medium', timeStyle: 'short' });
+  function remove(list, p) {
+    const del = make('button', 'Delete', 'link'); del.setAttribute('aria-label', `Delete ${p.name}`);
+    del.onclick = async () => { if (del.textContent === 'Delete') { del.textContent = 'Delete for good?'; setTimeout(() => del.textContent = 'Delete', 5000); return } del.disabled = true; await F.deleteDoc(F.doc(db, list, p.id)).then(load, e => { del.disabled = false; del.textContent = 'Failed' }) };
+    return del;
+  }
+  function requests() {
+    $('tab2').textContent = `Requests (${num(asks.length)})`; $('none2').hidden = !!asks.length;
+    $('asks').replaceChildren(...asks.map(p => {
+      const box = make('article', undefined, 'ask'), top = make('div', undefined, 'hd'), who = make('p'), mail = make('a', p.email);
+      mail.href = `mailto:${encodeURIComponent(p.email).replace('%40', '@')}?subject=${encodeURIComponent('Your request: ' + p.topic)}`;
+      top.append(make('b', `${p.name}: ${p.topic}`), remove('requests', p)); who.append(mail);
+      if (p.phone) { const tel = make('a', p.phone); tel.href = 'tel:' + p.phone.replace(/[^\d+]/g, ''); who.append(', ', tel) }
+      box.append(top, who, make('p', p.message, 'msg'), make('p', `${when(p)}, came from ${p.from}`, 'small')); return box;
+    }));
+  }
+  const tabs = [$('tab1'), $('tab2')];
+  const open = t => tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on });
+  tabs.forEach((b, i) => { b.onclick = () => open(b); b.onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { const t = tabs[1 - i]; open(t); t.focus() } } });
+  if (location.hash === '#requests') open($('tab2'));
   function table() {
     $('none').hidden = !!people.length;
     $('people').replaceChildren(...people.map(p => {
-      const r = make('tr'), mail = make('a', p.email), tel = make('a', p.phone), last = make('td'), del = make('button', 'Delete', 'link');
+      const r = make('tr'), mail = make('a', p.email), tel = make('a', p.phone), last = make('td');
       mail.href = 'mailto:' + encodeURIComponent(p.email).replace('%40', '@'); tel.href = 'tel:' + p.phone.replace(/[^\d+]/g, '');
-      const a = make('td'), b = make('td'); a.append(mail); b.append(tel); last.append(del); del.setAttribute('aria-label', `Delete ${p.name}`);
-      del.onclick = async () => { if (del.textContent === 'Delete') { del.textContent = 'Delete for good?'; setTimeout(() => del.textContent = 'Delete', 5000); return } del.disabled = true; await F.deleteDoc(F.doc(db, 'signups', p.id)).then(load, e => { del.disabled = false; del.textContent = 'Failed' }) };
-      r.append(make('td', p.at.toDate().toLocaleString('en-CA', { timeZone: ZONE, dateStyle: 'medium', timeStyle: 'short' })), make('td', p.name), a, b, make('td', p.from[0].toUpperCase() + p.from.slice(1)), make('td', p.marketing ? 'Yes' : 'No'), last);
+      const a = make('td'), b = make('td'); a.append(mail); b.append(tel); last.append(remove('signups', p));
+      r.append(make('td', when(p)), make('td', p.name), a, b, make('td', p.from[0].toUpperCase() + p.from.slice(1)), make('td', p.marketing ? 'Yes' : 'No'), last);
       return r;
     }));
   }
   // A leading ' stops a spreadsheet from running typed text as a formula
   const cell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
-  $('csv').onclick = () => {
-    const rows = [['Date', 'Name', 'Email', 'Phone', 'Page', 'Came from', 'Marketing', 'Consent wording'], ...people.map(p => [p.at.toDate().toISOString(), p.name, p.email, p.phone, PAGES[p.page] || p.page, p.from, p.marketing ? 'Yes' : 'No', p.consent])];
-    const a = make('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `guide-sign-ups-${day(new Date())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const download = (name, rows) => {
+    const a = make('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `${name}-${day(new Date())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  $('csv2').onclick = () => download('requests', [['Date', 'Name', 'Email', 'Phone', 'Interested in', 'Message', 'Came from'], ...asks.map(p => [p.at.toDate().toISOString(), p.name, p.email, p.phone, p.topic, p.message, p.from])]);
+  $('csv').onclick = () => download('guide-sign-ups', [['Date', 'Name', 'Email', 'Phone', 'Page', 'Came from', 'Marketing', 'Consent wording'], ...people.map(p => [p.at.toDate().toISOString(), p.name, p.email, p.phone, PAGES[p.page] || p.page, p.from, p.marketing ? 'Yes' : 'No', p.consent])]);
 }
 </script>
 </body></html>
