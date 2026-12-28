@@ -4,7 +4,9 @@
 // The association doesn't publish homes for sale by area. To show your own permitted figures, add them to
 // a month's line like this: ,"forSale":{"halifax":1234} and updates will keep them.
 export const MONTHS={
-"2026-09":{"active":5661,"all":[929,463312],"halifax":[1,1],"valley":[142,385741],"south":[99,440308],"yarmouth":[18,317433],"northern":[123,328212],"highland":[43,297671],"capebreton":[70,271364]},
+"2026-11":{"active":4789,"all":[794,454853],"halifax":[375,597814],"valley":[108,380292],"south":[66,396945],"yarmouth":[15,231417],"northern":[123,314240],"highland":[41,269101],"capebreton":[66,250720]},
+"2026-10":{"active":5354,"all":[885,450887],"halifax":[400,606656],"valley":[118,375674],"south":[94,410502],"yarmouth":[23,285594],"northern":[138,278641],"highland":[21,252532],"capebreton":[91,254196]},
+"2026-09":{"active":5661,"all":[929,463312],"halifax":[434,585650],"valley":[142,385741],"south":[99,440308],"yarmouth":[18,317433],"northern":[123,328212],"highland":[43,297671],"capebreton":[70,271364]},
 "2026-08":{"active":5643,"all":[997,467585],"halifax":[441,592675],"valley":[159,394019],"south":[105,455127],"yarmouth":[18,313944],"northern":[144,332251],"highland":[41,367859],"capebreton":[89,289859]},
 "2026-07":{"active":5653,"all":[1075,465412],"halifax":[505,577503],"valley":[169,412233],"south":[101,450855],"yarmouth":[28,282000],"northern":[147,323857],"highland":[38,325576],"capebreton":[87,294263]},
 "2026-06":{"active":5405,"all":[1190,481384],"halifax":[580,599016],"valley":[178,405751],"south":[108,462230],"yarmouth":[24,297750],"northern":[166,340044],"highland":[41,332278],"capebreton":[93,280181]},
