@@ -1,0 +1,38 @@
+/* eXp Realty palette: Dark Navy #0C0F24, Brand Royal #19469D, Dark Grey #58595B, Light Grey #E2E3E4. Font: Roboto only, no italics. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#0C0F24;font:400 17px/1.6 Roboto,Arial,sans-serif}
+h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.12;font-weight:700;text-wrap:balance}
+p{margin:0;max-width:66ch}a{color:#19469D}
+:focus-visible{outline:3px solid #19469D;outline-offset:3px}
+.w{width:min(1180px,100% - 40px);margin-inline:auto}
+.draft{background:#E2E3E4;font-size:14px;padding:8px 20px;text-align:center}
+.navy{background:#0C0F24;color:#fff}.navy a:not(.btn){color:#fff}.navy :focus-visible{outline-color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 20px;border:1px solid #19469D;background:#19469D;color:#fff;font:500 16px/1.2 Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#123271}.btn.o{background:#fff;color:#19469D}.btn.o:hover{background:#E9EDF4}
+.btn:disabled{opacity:.4;cursor:default}
+header .w{display:flex;align-items:center;gap:36px;padding-block:28px}
+header img{width:116px;height:auto;display:block}
+header .id{margin-right:auto;font-size:15px;line-height:1.45}header b{display:block;font-size:19px}
+.decks{border-bottom:1px solid #D3DAE9}.decks .w{display:flex;flex-wrap:wrap;gap:4px 28px}
+.decks a{padding:14px 0;text-decoration:none;color:#58595B;font-weight:500;border-bottom:3px solid transparent}
+.decks a[aria-current]{color:#0C0F24;border-color:#19469D}
+main{padding-block:36px 64px}
+.intro{display:grid;gap:10px;margin-bottom:26px}
+#viewer{background:#fff;max-width:max(560px,calc((100vh - 110px)*16/9))}
+#stage{position:relative;aspect-ratio:16/9;background:#E9EDF4;touch-action:pan-y pinch-zoom}
+#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:20px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:14px}
+#count{min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+.bar .r{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px}
+#viewer:fullscreen,#viewer.full{display:flex;flex-direction:column;max-width:none;background:#31303F;color:#fff;padding:0 12px}
+#viewer.full{position:fixed;inset:0;z-index:9}
+#viewer:fullscreen #stage,#viewer.full #stage{flex:1;aspect-ratio:auto;background:none}
+#viewer:fullscreen canvas,#viewer.full canvas{object-fit:contain}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:normal}
+.next{margin-top:30px;border-top:1px solid #D3DAE9;padding-top:26px;display:grid;gap:18px}.row{display:flex;flex-wrap:wrap;gap:12px}
+.fine{font-size:14px;color:#58595B}
+footer{padding-block:36px;font-size:15px}footer .w{display:grid;gap:12px}footer b{font-size:20px}
+@media(max-width:640px){header .w{flex-wrap:wrap;gap:16px 20px;padding-block:20px}header img{width:84px}header .id{flex:1;font-size:14px}header b{font-size:17px}header .btn{width:100%}
+main{padding-block:26px 48px}.bar{justify-content:space-between}.bar .r{margin:0;width:100%}.bar .r .btn{flex:1}#viewer>#stage{margin-inline:-20px}#viewer.full>#stage{margin-inline:0}}
