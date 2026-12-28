@@ -37,7 +37,7 @@ nav{display:flex;gap:22px}nav a{color:var(--ink);text-decoration:none;font-size:
 .home{border:1px solid var(--line)}.home svg{display:block;width:100%;background:var(--up)}[hidden]{display:none!important}.home img{width:100%;aspect-ratio:4/3;object-fit:cover}.home div{padding:20px;display:grid;gap:6px}
 .up{background:var(--up)}
 .svc{border-top:1px solid var(--gold);padding-top:24px;display:flex;flex-direction:column;gap:14px}
-.svc b{font:600 40px/1 "Cormorant Garamond",serif;color:var(--pale)}.svc ul{margin:0 0 10px;padding-left:20px}.svc li{padding-block:4px}.svc .btn{margin-top:auto}
+.svc b{font:600 32px/1.1 "Cormorant Garamond",serif;color:var(--pale)}.svc ul{margin:0 0 10px;padding-left:20px}.svc li{padding-block:4px}.svc .btn{margin-top:auto}
 .free{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;background:var(--pale);color:#15120c;padding:28px 32px;margin-bottom:48px}.free .btn{background:#15120c;color:var(--ink);border-color:#15120c}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px)}
 .areas{padding-bottom:0}.areas ul{list-style:none;margin:0;padding:0;columns:2;font:600 27px/1.2 "Cormorant Garamond",serif}.areas li{padding-block:7px}
@@ -123,15 +123,15 @@ show(LISTINGS,'homes',x=>`<article class="home"><img src="${esc(x.photo)}" alt="
 show(REVIEWS,'rev',x=>`<article class="rev"><p>${esc(x.text)}</p><p class="m">${esc(x.name)}, ${esc(x.source)}</p></article>`,'reviews');
 show(AREAS,'places',x=>`<li>${esc(x)}</li>`);
 $('svc').innerHTML=[
-['Home-buying strategy session','per session','A focused 60-minute session before you start your search.',['Budget and affordability walkthrough','Halifax neighbourhood and market insight','Offer and negotiation game plan','Written summary after the call'],'28EfZactt7gb2gecEb6AM02'],
-['Hire a realtor','booking deposit','Full representation to buy or sell.',['One REALTOR® from start to close','Pricing or offer strategy, and negotiation','Showings, paperwork and deadlines handled','Deposit terms explained on our first call'],'fZucMY2ST0RNf306fN6AM00'],
-['Selling and pricing consultation','per consultation','Know what your home is worth and how to sell it well.',['Comparative market analysis','Pre-listing prep and staging tips','Timing and pricing strategy','Marketing plan overview'],'cNiaEQ1OP2ZV4om8nV6AM01']
-].map(([h,u,d,l,k])=>`<article class="svc"><h3>${h}</h3><p><b>CA$99</b> ${u}</p><p class="m">${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="#contact">Ask about this</a></article>`).join('');
+['Home-buying strategy session','A focused 60-minute session before you start your search.',['Budget and affordability walkthrough','Halifax neighbourhood and market insight','Offer and negotiation game plan','Written summary after the call']],
+['Hire a realtor','Full representation to buy or sell. Our first conversation is free.',['One REALTOR® from start to close','Pricing or offer strategy, and negotiation','Showings, paperwork and deadlines handled','Fees explained before you commit']],
+['Selling and pricing consultation','Know what your home is worth and how to sell it well.',['Comparative market analysis','Pre-listing prep and staging tips','Timing and pricing strategy','Marketing plan overview']]
+].map(([h,d,l])=>`<article class="svc"><h3>${h}</h3><p><b>Free consultation</b></p><p class="m">${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="https://calendar.app.google/Tg6YrmCHxA3aGpNGA">Book a free consultation</a></article>`).join('');
 $('faq').innerHTML=[
 ['Is the first consultation really free?','Yes. Your first conversation is free and without obligation. It is a chance to talk through your plans and see if we are a good fit.'],
 ['How does booking work?','Pick a time on my calendar for your free first consultation, or send a message and I will contact you within one business day.'],
 ['Do you handle commercial property too?','Yes. I work with both residential and commercial real estate across Halifax and Nova Scotia.'],
-['How do representation fees work?','We go over fees and the booking deposit for your situation during your free first consultation, before you commit to anything.'],
+['How do representation fees work?','We go over fees for your situation during your free first consultation, before you commit to anything.'],
 ['What if I need to reschedule?','Call, email or send a message before your session and we will find a new time.']
 ].map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
 let h='',w='';for(let x=490;x<960;x+=22){const t=(x-470)/500,y=92*(1-t)**2+660*t*(1-t)+92*t*t;h+=`<path d="M${x} ${y}V250"/>`}
