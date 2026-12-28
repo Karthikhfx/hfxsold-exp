@@ -9,5 +9,8 @@ Plain HTML pages, with no build step. Open `index.html` in a browser to see it.
 - `presentations/` holds the slide viewer. `presentations/decks.js` lists every presentation and feeds the menus. To add one, copy the `first-time-buyers` folder, put the new PDF in it, change the wording and file names in its `index.html`, and set `live: true` in `decks.js`. `pdfjs/` is Mozilla's PDF viewer library, version 6.5.438.
 - `banner/` holds the 3D street behind the page banners. `banner.source.js` is the readable code. To rebuild `banner.js` after a change: `npm i three esbuild`, then `npx esbuild banner.source.js --bundle --minify --format=iife --outfile=banner.js`. The `.webp` pictures show first, and stay for visitors who ask for less motion.
 - The mobile number is not written on any page. The `call` buttons dial it, and show on phones and tablets only.
+- `signup/` asks for a name, email and phone number before the 12 steps and the slides open, and counts visits. It is off while `projectId` in `signup/config.js` is empty. The lock is a courtesy, not security: the guide's text and the PDF are public files.
+- `firestore.rules` decides who can read sign-ups. Publish it with `firebase deploy --only firestore:rules` after any change. Never put sign-up data in this repository, because it is public.
+- `stats/` is the owner's private statistics page. It isn't linked from the site. Add `?from=instagram` (or another short word) to a shared link to see it as a source.
 - `CNAME` holds the web address, for GitHub Pages (Settings, Pages, Deploy from a branch, `main`, `/ (root)`).
 - The page asks search engines not to list it. Remove the `robots` line in `index.html` after eXp approves the site.

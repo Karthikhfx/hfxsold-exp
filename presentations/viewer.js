@@ -17,6 +17,7 @@ const viewer = $('viewer'), stage = $('stage'), canvas = $('page');
 let pdf, page = 1, task, run = 0;
 
 async function draw() {
+  if (!stage.clientWidth) return; // hidden until the visitor signs up
   const mine = ++run;
   $('count').textContent = `${page} of ${pdf.numPages}`;
   $('prev').disabled = page === 1;
@@ -56,7 +57,7 @@ const go = n => {
 $('prev').onclick = () => go(page - 1);
 $('next').onclick = () => go(page + 1);
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!stage.clientWidth || e.ctrlKey || e.metaKey || e.altKey) return;
   const to = { ArrowRight: page + 1, PageDown: page + 1, ArrowLeft: page - 1, PageUp: page - 1, Home: 1, End: pdf?.numPages }[e.key];
   if (to !== undefined) { e.preventDefault(); go(to) }
   if (e.key === 'Escape' && viewer.classList.contains('full')) toggleFull();

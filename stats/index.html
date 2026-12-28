@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site statistics</title>
+<!-- Private page. Keep this line, and don't link to this page from the site. -->
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0C0F24;--royal:#19469D;--grey:#58595B;--line:#D3DAE9}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#F4F6FA;color:var(--ink);font:400 16px/1.5 Roboto,Arial,sans-serif}
+h1,h2{margin:0;line-height:1.2}h1{font-size:26px}h2{font-size:19px}p{margin:0}a{color:var(--royal)}
+:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+.w{width:min(1180px,100% - 32px);margin-inline:auto}
+header{background:var(--ink);color:#fff}header .w{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:18px}header h1{margin-right:auto}
+button,select{font:500 15px/1.2 Roboto,Arial,sans-serif;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--royal);background:#fff;color:var(--royal);cursor:pointer}
+button.main{background:var(--royal);color:#fff}button.link{border:0;background:none;padding:6px 8px;min-height:36px}header button,header select{border-color:#ffffff80;background:none;color:#fff}header option{color:var(--ink)}
+main{display:grid;gap:20px;padding-block:24px 60px}
+.card{background:#fff;border-radius:12px;padding:22px;display:grid;gap:16px;align-content:start}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.tiles .card{gap:4px}.tiles b{font-size:34px;line-height:1.15}.tiles span{color:var(--grey);font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:190px;overflow:visible}.chart text{font-size:12px;fill:var(--grey)}.chart .tip{position:absolute;top:0;transform:translate(-50%,-100%);background:var(--ink);color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--grey);font-size:14px}.n{text-align:right;font-variant-numeric:tabular-nums}.people td{white-space:nowrap}
+.gate{max-width:460px;margin:12vh auto;justify-items:start}.small{font-size:14px;color:var(--grey)}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.card{padding:18px}}
+</style></head><body>
+<div class="w" id="gate"><div class="card gate"><h1>Site statistics</h1><p id="say" role="status">Loading</p><button class="main" id="in" hidden>Sign in with Google</button></div></div>
+<div id="app" hidden>
+<header><div class="w"><h1>Site statistics</h1><select id="range" aria-label="Time range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button id="again">Refresh</button><button id="out">Sign out</button></div></header>
+<main class="w">
+<p id="problem" role="alert" hidden></p>
+<div class="tiles"><div class="card"><b id="t1"></b><span>Page visits</span></div><div class="card"><b id="t2"></b><span>Sign-ups</span></div><div class="card"><b id="t3"></b><span>Guide visits that led to a sign-up</span></div><div class="card"><b id="t4"></b><span>Sign-ups since the start</span></div></div>
+<div class="two"><section class="card"><h2>Visits each day</h2><div class="chart" id="c1"></div></section><section class="card"><h2>Sign-ups each day</h2><div class="chart" id="c2"></div></section></div>
+<div class="two"><section class="card"><h2>Pages</h2><table><thead><tr><th>Page</th><th class="n">Visits</th><th class="n">Sign-ups</th></tr></thead><tbody id="pages"></tbody></table></section><section class="card"><h2>Where people came from</h2><table><thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Sign-ups</th></tr></thead><tbody id="from"></tbody></table></section></div>
+<section class="card"><div class="hd"><h2>People who signed up</h2><button id="csv">Download as CSV</button></div><div class="scroll"><table class="people"><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Came from</th><th>Marketing emails and texts</th><th></th></tr></thead><tbody id="people"></tbody></table></div><p id="none" hidden>No one has signed up in this period.</p></section>
+<p class="small">A visit is counted once per page in each browser tab. Visits from this browser are no longer counted. Only send marketing to people marked Yes.</p>
+</main></div>
+<script src="../signup/config.js"></script>
+<script type="module">
+const C = window.SITE_DATA, $ = i => document.getElementById(i), say = t => $('say').textContent = t;
+const PAGES = { home: 'Home page', guide: '12-step guide', slides: 'Slides' }, ZONE = 'America/Halifax';
+const day = d => d.toLocaleDateString('en-CA', { timeZone: ZONE }), num = n => n.toLocaleString('en-CA');
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e };
+if (!C.projectId) say('The database is not connected yet.');
+else {
+  const V = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  const [{ initializeApp }, A, F] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
+  const app = initializeApp(C), auth = A.getAuth(app), db = F.getFirestore(app);
+  let people = [];
+
+  A.onAuthStateChanged(auth, user => {
+    const ok = user?.email === C.admin;
+    $('app').hidden = !ok; $('gate').hidden = ok; $('in').hidden = ok;
+    if (ok) { try { localStorage.setItem('owner', '1') } catch (e) {} load() }
+    else { people = []; $('people').replaceChildren(); if (user) { say(`${user.email} can't open this page. Sign in with the owner's account.`); A.signOut(auth) } else if ($('say').textContent === 'Loading') say('Sign in with the owner\'s Google account to see visits and sign-ups.') }
+  });
+  $('in').onclick = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); A.signInWithPopup(auth, p).catch(e => { if (!/popup-closed|cancelled/.test(e.code)) say(`Sign-in didn't work (${e.code}). Try again.`) }) };
+  $('out').onclick = () => { say('You are signed out.'); A.signOut(auth) };
+  $('again').onclick = $('range').onchange = () => load();
+
+  async function load() {
+    const n = +$('range').value, days = Array.from({ length: n }, (_, i) => day(new Date(Date.now() - (n - 1 - i) * 864e5)));
+    const since = F.Timestamp.fromMillis(Date.now() - n * 864e5);
+    const list = name => F.getDocs(F.query(F.collection(db, name), F.where('at', '>=', since), F.orderBy('at', 'desc'), F.limit(10000)));
+    $('problem').hidden = true;
+    try {
+      const [v, s, all] = await Promise.all([list('visits'), list('signups'), F.getCountFromServer(F.collection(db, 'signups'))]);
+      const visits = v.docs.map(d => d.data()); people = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const guide = visits.filter(x => x.page !== 'home').length;
+      $('t1').textContent = num(visits.length); $('t2').textContent = num(people.length); $('t4').textContent = num(all.data().count);
+      $('t3').textContent = guide ? Math.min(100, Math.round(people.length / guide * 100)) + '%' : '–';
+      bars($('c1'), days, visits, 'visit'); bars($('c2'), days, people, 'sign-up');
+      split($('pages'), 'page', visits, x => PAGES[x] || x); split($('from'), 'from', visits, x => x[0].toUpperCase() + x.slice(1));
+      table();
+    } catch (e) { console.error(e); $('problem').hidden = false; $('problem').textContent = `The numbers didn't load (${e.code || e.message}). Press Refresh to try again.` }
+  }
+  function split(body, key, visits, label) {
+    const m = new Map(); const add = (list, i) => list.forEach(x => { const r = m.get(x[key]) || [0, 0]; r[i]++; m.set(x[key], r) });
+    add(visits, 0); add(people, 1);
+    body.replaceChildren(...[...m].sort((a, b) => b[1][0] - a[1][0]).map(([k, [a, b]]) => { const r = make('tr'); r.append(make('td', label(k)), make('td', num(a), 'n'), make('td', num(b), 'n')); return r }));
+  }
+  function bars(box, days, list, word) {
+    const count = Object.fromEntries(days.map(d => [d, 0])); list.forEach(x => { const d = day(x.at.toDate()); if (d in count) count[d]++ });
+    const W = 520, H = 190, base = 164, top = 12, max = Math.max(...Object.values(count), 1), step = W / days.length, bw = Math.min(24, Math.max(2, step - 2)), NS = 'http://www.w3.org/2000/svg';
+    const el = (t, a, s) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (s !== undefined) e.textContent = s; return e };
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': `${num(list.length)} ${word}s over ${days.length} days, at most ${max} in one day` });
+    const tip = make('div', '', 'tip'); tip.hidden = true;
+    svg.append(el('line', { x1: 0, x2: W, y1: base, y2: base, stroke: '#9AA3B5' }), el('line', { x1: 0, x2: W, y1: top, y2: top, stroke: '#E2E3E4' }));
+    days.forEach((d, i) => {
+      const c = count[d], h = c / max * (base - top), x = i * step + (step - bw) / 2, r = Math.min(4, bw / 2, h);
+      if (c) svg.append(el('path', { d: `M${x} ${base}V${base - h + r}q0 ${-r} ${r} ${-r}H${x + bw - r}q${r} 0 ${r} ${r}V${base}z`, fill: '#19469D' }));
+      const hit = el('rect', { x: i * step, y: 0, width: step, height: base, fill: 'transparent' });
+      const show = () => { tip.textContent = `${new Date(d + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}: ${c} ${word}${c === 1 ? '' : 's'}`; tip.style.left = Math.min(88, Math.max(12, (i + .5) / days.length * 100)) + '%'; tip.style.top = (base - h) / H * 100 + '%'; tip.hidden = false };
+      hit.addEventListener('pointerenter', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', () => tip.hidden = true); svg.append(hit);
+    });
+    const short = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+    const foot = make('div'); foot.style.cssText = 'display:flex;justify-content:space-between;margin-top:-18px;font-size:13px;color:#58595B'; foot.append(make('span', short(days[0])), make('span', `Busiest day: ${list.length ? max : 0}`), make('span', 'Today'));
+    box.replaceChildren(svg, tip, foot);
+  }
+  function table() {
+    $('none').hidden = !!people.length;
+    $('people').replaceChildren(...people.map(p => {
+      const r = make('tr'), mail = make('a', p.email), tel = make('a', p.phone), last = make('td'), del = make('button', 'Delete', 'link');
+      mail.href = 'mailto:' + encodeURIComponent(p.email).replace('%40', '@'); tel.href = 'tel:' + p.phone.replace(/[^\d+]/g, '');
+      const a = make('td'), b = make('td'); a.append(mail); b.append(tel); last.append(del); del.setAttribute('aria-label', `Delete ${p.name}`);
+      del.onclick = async () => { if (del.textContent === 'Delete') { del.textContent = 'Delete for good?'; setTimeout(() => del.textContent = 'Delete', 5000); return } del.disabled = true; await F.deleteDoc(F.doc(db, 'signups', p.id)).then(load, e => { del.disabled = false; del.textContent = 'Failed' }) };
+      r.append(make('td', p.at.toDate().toLocaleString('en-CA', { timeZone: ZONE, dateStyle: 'medium', timeStyle: 'short' })), make('td', p.name), a, b, make('td', p.from[0].toUpperCase() + p.from.slice(1)), make('td', p.marketing ? 'Yes' : 'No'), last);
+      return r;
+    }));
+  }
+  // A leading ' stops a spreadsheet from running typed text as a formula
+  const cell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
+  $('csv').onclick = () => {
+    const rows = [['Date', 'Name', 'Email', 'Phone', 'Page', 'Came from', 'Marketing', 'Consent wording'], ...people.map(p => [p.at.toDate().toISOString(), p.name, p.email, p.phone, PAGES[p.page] || p.page, p.from, p.marketing ? 'Yes' : 'No', p.consent])];
+    const a = make('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `guide-sign-ups-${day(new Date())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+}
+</script>
+</body></html>
