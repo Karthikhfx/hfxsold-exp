@@ -164,14 +164,16 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-CA');
 const pay=(loan,rate,years)=>{const m=Math.pow(1+rate/200,1/6)-1,k=years*12;return m?loan*m/(1-Math.pow(1+m,-k)):loan/k}; // Canadian mortgages compound twice a year
 const PILOT_CAP=570000;
 const calc=()=>{
-  const v=i=>Math.max(0,parseFloat($(i).value)||0),price=v('price'),pct=Math.min(100,v('dp')),down=price*pct/100,yrs=+$('yrs').value;
+  const v=i=>Math.max(0,parseFloat($(i).value)||0),price=v('price'),pct=Math.min(100,v('dp')),yrs=+$('yrs').value;
+  let down=price*pct/100;
   const min=price>=1.5e6?price*.2:Math.min(price,5e5)*.05+Math.max(0,price-5e5)*.1;
   const short=down<min-1,pilot=short&&pct>=2&&price<=PILOT_CAP;
+  if(short&&!pilot)down=min; // below the legal minimum, so work the numbers out at the minimum
   const tax=price*$('dtt').value/100,other=v('legal')+v('other'),loan=price-down,ltv=price?loan/price*100:0;
   let msg='',ok=price>0;
   if(!ok)msg='Enter a home price.';
   else if(pilot)msg=`The usual minimum here is ${money(min)}. Less than that is possible only through the credit union 2% pilot, if you qualify, so no insurance premium is shown.`;
-  else if(short){ok=false;msg=`The minimum down payment at this price is ${money(min)}, or ${(Math.ceil(min/price*1000)/10)}%.`}
+  else if(short)msg=`${pct}% is below the minimum down payment at this price, so these results use the minimum: ${money(min)}, or ${(Math.ceil(min/price*1000)/10)}%.`;
   const prem=ok&&!pilot&&ltv>80?loan*((ltv<=85?2.8:ltv<=90?3.1:4)+(yrs==30?.2:0))/100:0,total=loan+prem,r=v('rate');
   const put=(i,x)=>$(i).textContent=ok?money(x):'–';
   put('total',down+tax+other);put('o1',down);put('o2',tax);put('o3',other);put('o4',prem);put('o5',total);put('o6',pay(total,r,yrs));put('o7',pay(total,Math.max(5.25,r+2),yrs));
