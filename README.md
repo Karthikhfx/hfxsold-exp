@@ -4,10 +4,11 @@ Karthikeyan Baskaran's website with EXP Realty of Canada, Inc. This is separate 
 
 Plain HTML pages, with no build step. Open `index.html` in a browser to see it.
 
-- Add listings, reviews and areas in the lists marked `EDIT HERE` near the end of `index.html`. Empty sections stay hidden.
+- Add listings and reviews in the lists marked `EDIT HERE` near the end of `index.html`. Empty sections stay hidden.
 - `first-time-buyers/index.html` is the first-time home buyer guide, at exp.hfxsold.com/first-time-buyers/. It uses the eXp palette and Roboto. Check its program figures and the date in its Sources section a few times a year.
 - `presentations/` holds the slide viewer. `presentations/decks.js` lists every presentation and feeds the menus. To add one, copy the `first-time-buyers` folder, put the new PDF in it, change the wording and file names in its `index.html`, and set `live: true` in `decks.js`. `pdfjs/` is Mozilla's PDF viewer library, version 6.5.438.
 - `banner/` holds the oceanfront house behind the page banners. It is a 3D render, not a real listing. `banner.js` moves the camera using the `-map` pictures (red is how near each point is, green is water and fire). Visitors who ask for less motion get the still picture. The 3D model is a Blender script kept in the project's files (`banner-source/`).
+- `map/` holds the Nova Scotia map. Each month, add the new line to `map/stats.js` from the association's report and raise the `?v=` number for `stats.js` in `map/map.js` and for `map.js` in `index.html`. Use published figures only. `regions.js` holds the area outlines. `three/three.min.js` is the parts of three.js 0.188.0 the map uses, bundled with esbuild.
 - The mobile number is not written on any page. The `call` buttons dial it, and show on phones and tablets only.
 - `signup/` asks for a name, email and phone number before the 12 steps and the slides open, and counts visits. It is off while `projectId` in `signup/config.js` is empty. The lock is a courtesy, not security: the guide's text and the PDF are public files.
 - `firestore.rules` decides who can read sign-ups. Publish it with `firebase deploy --only firestore:rules` after any change. Never put sign-up data in this repository, because it is public.

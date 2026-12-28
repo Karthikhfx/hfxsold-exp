@@ -1,0 +1,32 @@
+/* Nova Scotia map and monthly figures on the home page. */
+.nsmap{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:clamp(24px,3vw,48px);align-items:center}
+.areas .top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.areas .top .hd{margin:0;max-width:600px}
+.when{display:flex;gap:12px}.when label{font-size:14px;color:var(--mute)}.when select{width:auto;min-width:132px;border-radius:10px}
+.stage{position:relative;height:clamp(420px,46vw,640px);margin-left:calc(-1*clamp(0px,3vw,40px));touch-action:pan-y;cursor:grab}
+.stage.drag{cursor:grabbing}.stage.over{cursor:pointer}
+.stage canvas{mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-composite:intersect;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.stage.on canvas{opacity:1}
+.stage button{position:absolute;left:0;top:0;padding:5px 11px;border:1px solid #ffffff24;border-radius:9px;background:#0b0d12c9;color:var(--ink);font:500 13px/1.3 Inter,sans-serif;text-align:center;cursor:pointer;white-space:nowrap}
+.stage button b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.stage button:hover{border-color:var(--gold)}.stage button[aria-pressed=true]{background:var(--pale);border-color:var(--pale);color:#15120c}
+/* Without 3D the areas are a plain list of buttons. */
+.stage.flat{height:auto;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.stage.flat button{position:static;padding:16px;min-height:72px}
+.facts{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,2.4vw,32px);display:grid;gap:20px}
+.facts h3{font-size:34px;line-height:1.05}.facts h3+p{font-size:14px;margin-top:8px}
+.facts dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}.facts dl>div{border-top:1px solid var(--line);padding-top:12px}
+.facts dt{font-size:14px;color:var(--mute)}.facts dd{margin:0}.facts .n{font-size:30px;line-height:1.25;font-weight:600}.facts .s{font-size:13px;color:var(--mute)}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;height:112px}
+.bars button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:0;border:0;background:none;color:var(--mute);font:400 11px/1 Inter,sans-serif;cursor:pointer}
+.bars i{display:block;margin-inline:auto;width:min(18px,80%);min-height:2px;border-radius:4px 4px 0 0;background:#7b6a48}
+.bars button:hover i{background:var(--gold)}.bars [aria-pressed=true]{color:var(--ink);font-weight:600}.bars [aria-pressed=true] i{background:var(--pale)}
+.bars button:disabled{cursor:default;opacity:.45}.bars button:disabled i{background:var(--line)}
+.bars span{position:absolute;left:50%;bottom:calc(100% - 6px);translate:-50%;padding:5px 8px;border-radius:7px;background:var(--up);border:1px solid var(--line);color:var(--ink);font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;z-index:2}
+.bars button:hover span,.bars button:focus-visible span{opacity:1}
+.cap{font-size:14px;color:var(--mute);margin-bottom:22px}
+.areas .src{margin-top:28px;font-size:13px;line-height:1.6;color:var(--mute);max-width:none}
+.areas details{margin-top:20px}.areas .tbl{overflow-x:auto;padding-bottom:16px}
+.areas table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}.areas th,.areas td{padding:9px 14px 9px 0;text-align:right;border-bottom:1px solid var(--line);font-weight:400}.areas th:first-child{text-align:left}.areas thead th{color:var(--mute);font-size:13px}.areas tbody tr:last-child>*{font-weight:600}
+@media(max-width:940px){.nsmap{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(380px,96vw,600px);margin-inline:-14px}}
+@media(max-width:600px){.when{width:100%}.when label{flex:1}.when select{width:100%;min-width:0}
+.stage button{padding:3px 7px;font-size:11px}.stage button b{font-size:13px}.stage.flat button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.stage canvas{transition:none}}
