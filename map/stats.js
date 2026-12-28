@@ -28,3 +28,4 @@ export const MONTHS={
 "2025-02":{"active":3231,"all":[682,451969],"halifax":[339,590786],"valley":[104,352495],"south":[59,398910],"yarmouth":[8,304375],"northern":[93,299195],"highland":[26,271149],"capebreton":[53,197390]},
 "2025-01":{"active":3164,"all":[558,449312],"halifax":[250,603575],"valley":[81,342824],"south":[54,432628],"yarmouth":[10,193490],"northern":[86,288410],"highland":[32,289223],"capebreton":[45,282185]}
 };
+
