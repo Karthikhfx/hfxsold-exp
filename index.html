@@ -28,10 +28,10 @@ nav{display:flex;gap:22px}nav a{color:var(--ink);text-decoration:none;font-size:
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:1px solid var(--gold);color:var(--ink);text-decoration:none;font:500 16px/1.2 Inter,sans-serif;background:none;cursor:pointer}
 .btn:hover{background:#c9a45c26}.g{background:var(--pale);color:#15120c}.g:hover{background:#f3dcae}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-.hero{padding:0;background:linear-gradient(90deg,var(--bg) 45%,#101010)}
-.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
-.hero .t{display:grid;gap:26px;padding-block:48px}
-.hero img{width:100%;height:min(680px,80vh);object-fit:cover;object-position:50% 12%;-webkit-mask:linear-gradient(90deg,#0000,#000 18%,#000 86%,#0000),linear-gradient(#000 75%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 18%,#000 86%,#0000),linear-gradient(#000 78%,#0000);mask-composite:intersect}
+.hero{--shade:#0b0d12;padding:0;background:var(--bg)}.hero p{text-shadow:0 1px 12px #0b0d12}.hero .btn:not(.g){background:#0b0d12a6;backdrop-filter:blur(8px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:end}
+.hero .t{display:grid;gap:26px;padding-block:48px;align-self:center}
+.hero .me{width:100%;height:min(660px,78vh);margin-top:28px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 40px #000c)}
 .hd{display:grid;align-content:start;gap:14px;margin-bottom:40px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .home{border:1px solid var(--line)}.home svg{display:block;width:100%;background:var(--up)}[hidden]{display:none!important}.home img{width:100%;aspect-ratio:4/3;object-fit:cover}.home div{padding:20px;display:grid;gap:6px}
@@ -53,13 +53,13 @@ footer{border-top:1px solid var(--line);padding-block:48px 56px;font-size:15px}f
 @media(max-width:940px){nav{display:none}}
 @media(max-width:760px){
 .hero .w,.two,.three{grid-template-columns:minmax(0,1fr)}
-.hero img{height:400px;order:-1}.hero .t{padding-block:0 56px}.hero .w{gap:20px}
+.hero .me{height:380px;order:-1;margin-top:20px}.hero .scene{inset:0 0 auto;height:400px}.hero .scene::after{background:linear-gradient(transparent 55%,var(--shade))}.hero .t{padding-block:0 56px}.hero .w{gap:20px}
 .home{display:grid;grid-template-columns:110px 1fr}.home svg{height:100%}
 header .btn{display:none}
 .bar{display:flex;position:fixed;inset:auto 0 0;z-index:6;background:var(--bg);border-top:1px solid var(--gold);padding:8px;gap:8px}.bar .btn{flex:1;padding:8px}
 footer{padding-bottom:110px}.areas ul{font-size:23px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
+</style><link rel="stylesheet" href="banner/banner.css"></head><body>
 <!-- Remove this strip once eXp has approved the site. -->
 <div style="background:#e6c98f;color:#15120c;font-size:14px;padding:8px 20px;text-align:center">Draft for eXp review</div>
 <header><div class="w">
@@ -68,12 +68,12 @@ footer{padding-bottom:110px}.areas ul{font-size:23px}}
 <a class="btn g" href="https://calendar.app.google/Tg6YrmCHxA3aGpNGA">Book a free consultation</a>
 </div></header>
 <main id="top">
-<section class="hero"><div class="w"><div class="t">
+<section class="hero has-scene"><div class="scene" data-scene="up" data-look="gold"><img src="banner/home.webp" alt=""></div><div class="w"><div class="t">
 <h1>Buy or sell in Halifax with clear, honest advice</h1>
 <p>I'm Karthikeyan Baskaran, a REALTOR® helping clients buy and sell homes and commercial property across Halifax and Nova Scotia. I listen first, then negotiate hard for your interests.</p>
-<div class="row"><a class="btn g" href="https://calendar.app.google/Tg6YrmCHxA3aGpNGA">Book a free consultation</a><a class="btn" href="https://wa.me/19024782143">WhatsApp</a><a class="btn" href="tel:+19024782143">Call 902 478 2143</a></div>
+<div class="row"><a class="btn g" href="https://calendar.app.google/Tg6YrmCHxA3aGpNGA">Book a free consultation</a><a class="btn" href="https://wa.me/19024782143">WhatsApp</a><a class="btn call" href="tel:+19024782143">Call me</a></div>
 <p class="m">Your first consultation is free, with no obligation.</p>
-</div><img src="portrait.jpg" width="800" height="1000" alt="Karthikeyan Baskaran in a dark blazer and turtleneck"></div></section>
+</div><img class="me" src="portrait-cutout.webp" width="800" height="1000" alt="Karthikeyan Baskaran in a dark blazer and turtleneck"></div></section>
 
 <section id="listings" class="up" hidden><div class="w"><div class="hd"><h2>Current listings and recent sales</h2><p class="m">Homes and commercial property represented by Karthikeyan.</p></div><div class="three" id="homes"></div></div></section>
 
@@ -102,7 +102,7 @@ footer{padding-bottom:110px}.areas ul{font-size:23px}}
 <section class="up"><div class="w two"><div class="hd"><h2>Good to know</h2><p class="m">Something else on your mind? <a href="#contact">Send a question</a>.</p></div><div id="faq"></div></div></section>
 
 <section id="contact"><div class="w two"><div><h2>Let's talk</h2><p class="m" style="margin-top:14px">Send a note and you'll hear back within one business day. Monday to Saturday, 9am to 7pm.</p>
-<div class="ways"><a href="tel:+19024782143"><span>Call</span>902 478 2143</a><a href="https://wa.me/19024782143"><span>WhatsApp</span>902 478 2143</a><a href="mailto:karthik@hfxsold.com"><span>Email</span>karthik@hfxsold.com</a><a href="https://www.facebook.com/profile.php?id=61597864273178"><span>Facebook</span>Realtor page</a><a href="https://www.instagram.com/hfxsold/"><span>Instagram</span>@hfxsold</a><a href="https://www.linkedin.com/in/karthikeyanbaskaran1/"><span>LinkedIn</span>Karthikeyan Baskaran</a></div></div>
+<div class="ways"><a class="call" href="tel:+19024782143"><span>Call</span>Tap to call</a><a href="https://wa.me/19024782143"><span>WhatsApp</span>Send a message</a><a href="mailto:karthik@hfxsold.com"><span>Email</span>karthik@hfxsold.com</a><a href="https://www.facebook.com/profile.php?id=61597864273178"><span>Facebook</span>Realtor page</a><a href="https://www.instagram.com/hfxsold/"><span>Instagram</span>@hfxsold</a><a href="https://www.linkedin.com/in/karthikeyanbaskaran1/"><span>LinkedIn</span>Karthikeyan Baskaran</a></div></div>
 <form id="f"><label>Full name<input id="n" autocomplete="name" required></label><label>Email<input id="e" type="email" autocomplete="email" required></label><label>Phone (optional)<input id="p" type="tel" autocomplete="tel"></label>
 <label>I'm interested in<select id="i"><option>Free first consultation<option>Buying a home<option>Selling a home<option>Commercial property<option>Something else</select></label>
 <label>Message<textarea id="t" rows="5" required></textarea></label><button class="btn g">Continue in your email app</button><p id="ok" role="status"></p></form></div></section>
@@ -142,6 +142,7 @@ $('hang').innerHTML=h;
 [[50,222],[66,240],[96,196],[96,222],[212,184],[222,210],[212,240],[262,232],[284,250],[1206,216],[1216,244],[1336,226],[1350,252],[1262,262],[1146,252]].forEach(([x,y])=>w+=`<path d="M${x} ${y}h8v8h-8z"/>`);$('win').innerHTML=w;
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=i=>$(i).value;location.href='mailto:karthik@hfxsold.com?subject='+encodeURIComponent('Website enquiry: '+v('i'))+'&body='+encodeURIComponent(`Name: ${v('n')}\nEmail: ${v('e')}\nPhone: ${v('p')}\n\n${v('t')}`);$('ok').textContent='Your email app should open with this message. Press Send there. If it does not open, email karthik@hfxsold.com.'});
 }</script>
+<script src="banner/banner.js" defer></script>
 <script src="presentations/decks.js"></script>
 <script>{
 // The Guides menu lists every live presentation in presentations/decks.js.
