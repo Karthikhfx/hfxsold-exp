@@ -1,4 +1,5 @@
 // Counts visits, and asks for a name, email and phone number before parts marked data-members open.
+// data-members is the heading of the form, and data-invite (optional) is the line under it.
 // Load config.js, then this file, in <head>, so the locked part never flashes up.
 {
   const C = window.SITE_DATA, on = !!(C && C.projectId), page = document.documentElement.dataset.page;
@@ -50,7 +51,7 @@
       if (!parts.length) return;
       const box = document.createElement('section');
       box.className = 'signup'; box.id = 'signup';
-      box.innerHTML = `<div class="w"><div class="say"><h2>${parts[0].dataset.members}</h2><p>Tell me who you are and it opens right away. It's free, and there is no password to remember.</p></div>
+      box.innerHTML = `<div class="w"><div class="say"><h2>${parts[0].dataset.members}</h2><p>${parts[0].dataset.invite || "Tell me who you are and it opens right away. It's free, and there is no password to remember."}</p></div>
 <form><label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
 <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
 <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
