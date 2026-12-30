@@ -20,6 +20,7 @@ h1{margin:0;font:600 30px/1.15 "Cormorant Garamond",Georgia,serif}p{margin:0}.to
 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 li a{gap:14px;padding:10px 16px;border:1px solid #c9a45c66;color:#f3efe7}li svg{color:#e6c98f}li b{font-weight:500}li span{margin-left:auto;color:#b9b4aa;font-size:14px;text-align:right}
 li a:hover{border-color:#c9a45c;background:#c9a45c1f}:focus-visible{outline:3px solid #e6c98f;outline-offset:3px}
+.wallet{display:grid;justify-items:center;gap:10px;text-align:center;font-size:14px;color:#b9b4aa}.wallet a{display:block}.wallet img{display:block;width:178px;height:55px}[hidden]{display:none}
 .foot{color:#b9b4aa;font-size:14px;text-align:center}.foot a{color:#e6c98f}
 </style></head><body>
 <!-- Remove this strip once eXp has approved the site. -->
@@ -27,6 +28,12 @@ li a:hover{border-color:#c9a45c;background:#c9a45c1f}:focus-visible{outline:3px 
 <main>
 <div class="top"><img class="logo" src="../exp-logo.svg" width="303" height="185" alt="EXP Realty of Canada, Inc."><div><h1>EXP Realty of Canada, Inc.</h1><p>Karthikeyan Baskaran, REALTOR®</p></div></div>
 <a class="book" href="https://calendar.app.google/Tg6YrmCHxA3aGpNGA"><svg aria-hidden="true"><use href="../banner/icons.svg?v=3#calendar"/></svg>Book a free consultation</a>
+<div class="wallet" id="wallet"><a href="hfxsold.pkpass"><img src="add-to-apple-wallet.svg" width="178" height="55" alt="Add to Apple Wallet"></a><p id="wallet-tip" hidden>To add this contact card to Wallet, open this web page on your iPhone.</p></div>
+<script>
+// Android phones have no Apple Wallet, so they don't see the badge. Computers see how to use it.
+if(/Android/i.test(navigator.userAgent))document.getElementById("wallet").hidden=true;
+else if(!/iPhone|iPod/.test(navigator.userAgent))document.getElementById("wallet-tip").hidden=false;
+</script>
 <ul>
 <li><a href="https://wa.me/19024782143"><svg aria-hidden="true"><use href="../banner/icons.svg?v=3#whatsapp"/></svg><b>WhatsApp</b><span>Send a message</span></a></li>
 <li><a href="tel:+19024782143"><svg aria-hidden="true"><use href="../banner/icons.svg?v=3#phone"/></svg><b>Call</b><span>Tap to call</span></a></li>
