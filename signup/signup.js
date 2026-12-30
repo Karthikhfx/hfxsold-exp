@@ -1,5 +1,5 @@
 // Counts visits, and asks for a name, email and phone number before parts marked data-members open.
-// data-members is the heading of the form, and data-invite (optional) is the line under it.
+// data-members is the heading of the form, data-invite (optional) is the line under it, and data-button (optional) is the button.
 // Load config.js, then this file, in <head>, so the locked part never flashes up.
 {
   const C = window.SITE_DATA, on = !!(C && C.projectId), page = document.documentElement.dataset.page;
@@ -43,12 +43,12 @@
   }
 
   const CONSENT = 'Yes, EXP Realty of Canada, Inc. and Karthikeyan Baskaran may send me emails and texts about homes, programs and their services. I can stop these at any time by replying or by emailing karthik@hfxsold.com.';
-  const OPEN = page === 'slides' ? 'Open the slides' : 'Open the guide';
   if (on && !get(localStorage, 'guide-open')) {
     document.documentElement.classList.add('locked');
     document.addEventListener('DOMContentLoaded', () => {
       const parts = document.querySelectorAll('[data-members]');
       if (!parts.length) return;
+      const OPEN = parts[0].dataset.button || (page === 'slides' ? 'Open the slides' : 'Open the guide');
       const box = document.createElement('section');
       box.className = 'signup'; box.id = 'signup';
       box.innerHTML = `<div class="w"><div class="say"><h2>${parts[0].dataset.members}</h2><p>${parts[0].dataset.invite || "Tell me who you are and it opens right away. It's free, and there is no password to remember."}</p></div>
