@@ -36,3 +36,11 @@ header.navy,header.navy+.navy{background:#0b0d12}
 .scene::after{background:linear-gradient(var(--shade),transparent 38%)}}
 @media(prefers-reduced-motion:reduce){.scene canvas{transition:none}}
 @media print{.scene{display:none}}
+/* QR code at the right end of every footer. It opens links/, the contact page for phones. */
+footer .w{position:relative}
+footer .qr{display:grid;justify-items:center;gap:10px;width:148px;color:inherit;text-align:center;text-decoration:none;font:400 13px/1.45 Inter,Arial,sans-serif}
+footer .qr img{width:148px;height:148px;margin:0;border:1px solid #c9a45c}
+footer .qr span{text-wrap:balance}
+footer .qr b{display:block;white-space:nowrap;font:500 12px/1.5 Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e6c98f}
+@media(min-width:761px){footer .w:has(.qr){padding-right:220px;min-height:245px;align-content:start}footer .qr{position:absolute;right:0;top:50%;transform:translateY(-50%)}}
+@media(max-width:760px){footer .qr{margin-top:16px}}
